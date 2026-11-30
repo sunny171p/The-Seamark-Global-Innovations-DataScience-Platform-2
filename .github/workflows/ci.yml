@@ -49,6 +49,10 @@ on:
   pull_request:
     branches: [main]
 
+# Both jobs only read the code, so the workflow token gets read access only.
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest

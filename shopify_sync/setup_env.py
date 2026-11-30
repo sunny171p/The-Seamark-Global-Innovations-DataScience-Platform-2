@@ -21,6 +21,7 @@
 # explained when you run it.
 # ==
 
+import os
 from pathlib import Path
 
 ENV_PATH = Path(__file__).resolve().parent / ".env"
@@ -73,7 +74,12 @@ def main() -> None:
         lines.append(f"SHOPIFY_CLIENT_SECRET={client_secret}")
     lines.append("SHOPIFY_API_VERSION=2026-07")
 
-    ENV_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # .env is listed in .gitignore, so it never reaches GitHub. On top of
+    # that, the file is created readable and writable by its owner only.
+    fd = os.open(ENV_PATH, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+    os.chmod(ENV_PATH, 0o600)
 
     print()
     print("=" * 62)

@@ -64,6 +64,7 @@ import hmac
 import json
 import logging
 import os
+import re
 import sys
 from base64 import b64encode
 from datetime import datetime, timezone
@@ -151,7 +152,13 @@ def handle_order_webhook():
     # Best-effort local copy -- fine on a local run, harmless but not
     # durable on Render's free tier (see the Supabase note above).
     try:
-        out_path = EVENTS_DIR / f"{timestamp}_{order_id}.json"
+        # The order id comes from the request body, so it is cleaned
+        # before it goes into a file name: only letters, digits, "_" and
+        # "-" are kept, and the final path must stay inside EVENTS_DIR.
+        safe_id = re.sub(r"[^0-9A-Za-z_-]", "", str(order_id))[:40] or "unknown"
+        out_path = (EVENTS_DIR / f"{timestamp}_{safe_id}.json").resolve()
+        if out_path.parent != EVENTS_DIR.resolve():
+            raise OSError(f"refusing to write outside {EVENTS_DIR}")
         out_path.write_text(json.dumps(order, indent=2), encoding="utf-8")
         log.info("Landed order %s (id %s) -> local file %s", order_name, order_id, out_path.name)
     except OSError as exc:
