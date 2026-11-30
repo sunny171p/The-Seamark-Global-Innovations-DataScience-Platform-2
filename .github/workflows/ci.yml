@@ -32,13 +32,11 @@
 # pipeline.py now exits non-zero on any stage failure specifically so
 # this job can actually detect that, instead of always reporting green.
 #
-# THE LINT STEP IS ADVISORY, NOT A GATE, FOR NOW:
-# It reports real issues (undefined names, unused imports) without
-# failing the build, because this codebase has never been linted
-# before and it would be dishonest to claim a strict gate passes
-# without having actually run one against the whole thing first. Once
-# a first pass has cleaned up whatever it finds, this can be tightened
-# into a real blocking check.
+# THE LINT STEP IS A GATE:
+# ruff's pyflakes rules (undefined names, unused imports and similar)
+# run on every push and pull request. The first full pass found seven
+# warnings, all fixed, so the step now fails the build if a new one
+# appears.
 # ==
 
 name: CI
@@ -70,8 +68,7 @@ jobs:
       - name: Run test suite
         run: python -m pytest tests/ -v
 
-      - name: Lint (advisory -- reports issues, doesn't fail the build yet)
-        continue-on-error: true
+      - name: Lint (pyflakes rules; fails the build on any warning)
         run: |
           pip install ruff
           ruff check --select F .

@@ -177,7 +177,7 @@ if error_gbp > 0:
     capital_at_risk_gbp = round(error_gbp * (1 - avg_margin_pct / 100), 2)
     print(f"\nCatalogue average margin (from verified Margin % on {products['Margin %'].notna().sum()} products): {avg_margin_pct}%")
     print(f"Revenue overprediction gap (already computed above)             : £{error_gbp}")
-    print(f"Estimated capital exposure at cost, if stock had been bought to")
+    print("Estimated capital exposure at cost, if stock had been bought to")
     print(f"match this forecast                                             : £{capital_at_risk_gbp}")
     print("(Assumption stated plainly: this treats the overpredicted revenue as")
     print(" having this catalogue's average margin mix — a simplification, not a")
@@ -188,7 +188,7 @@ elif error_gbp < 0:
     print("overstock capital-exposure estimate doesn't apply — the risk in an")
     print("underprediction scenario would be under-stocking against real demand,")
     print("not tying up capital in unsold goods. This project has no inventory-")
-    print(f"quantity data to size that risk either (catalogue average margin, for")
+    print("quantity data to size that risk either (catalogue average margin, for")
     print(f"reference: {avg_margin_pct}%, from {products['Margin %'].notna().sum()} products).")
 else:
     capital_at_risk_gbp = 0.0

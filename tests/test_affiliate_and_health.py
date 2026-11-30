@@ -12,7 +12,6 @@
 # programme analysis (07) and the pipeline health gate (08).
 
 import pandas as pd
-import pytest
 
 from conftest import skip_if_missing
 

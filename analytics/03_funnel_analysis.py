@@ -84,7 +84,7 @@ print(f"\nOverall conversion rate (orders / sessions): {conversion_rate}%")
 # not detect.
 # --
 
-from bot_detection import DATA_CENTER_TOWNS, flag_bot_sessions
+from bot_detection import flag_bot_sessions
 
 _bot_result = flag_bot_sessions(location, total_sessions)
 location = _bot_result['location_flagged']

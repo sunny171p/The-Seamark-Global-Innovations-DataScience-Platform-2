@@ -127,7 +127,7 @@ margin_data['Margin Anomaly'] = margin_data['Margin %'] < lower_fence
 anomaly_count = int(margin_data['Margin Anomaly'].sum())
 anomaly_pct = round(anomaly_count / len(margin_data) * 100, 1) if len(margin_data) else 0.0
 
-print(f"\n=== MARGIN ANOMALY DETECTION (IQR METHOD, BATCH SCAN) ===")
+print("\n=== MARGIN ANOMALY DETECTION (IQR METHOD, BATCH SCAN) ===")
 print(f"Catalogue margin — 25th pct: {round(q1, 1)}%, 75th pct: {round(q3, 1)}%, IQR: {round(iqr, 1)}")
 print(f"Anomaly threshold (Q1 - 1.5xIQR): margin below {round(lower_fence, 1)}%")
 print(f"Products flagged as margin anomalies: {anomaly_count} of {len(margin_data)} ({anomaly_pct}%)")

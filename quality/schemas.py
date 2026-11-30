@@ -20,7 +20,6 @@
 # separate server or project setup needed, which matches the scale of
 # this project honestly.
 
-import pandera.pandas as pa
 from pandera.pandas import Column, Check, DataFrameSchema
 
 # --

@@ -188,7 +188,7 @@ for k in range(4, 13):
 kmeans = KMeans(n_clusters=best_k, random_state=42, n_init=10)
 seamark_products['Text_Cluster'] = kmeans.fit_predict(tfidf_matrix)
 
-print(f"\n=== TF-IDF + K-MEANS TEXT CLUSTERING ===")
+print("\n=== TF-IDF + K-MEANS TEXT CLUSTERING ===")
 print(f"Chosen k = {best_k} (silhouette score {round(best_score, 3)}, searched k=4..12)")
 
 # Top terms per cluster — this is what makes a cluster label mean
