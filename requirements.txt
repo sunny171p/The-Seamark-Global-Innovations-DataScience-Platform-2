@@ -25,3 +25,4 @@ flask>=3.0,<4.0
 # neither is needed to run the core pipeline or the test suite
 duckdb>=1.0,<2.0
 pandera>=0.20,<1.0
+gunicorn>=23.0,<24.0
