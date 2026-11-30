@@ -198,6 +198,21 @@ Everything above still works exactly as described, `pipeline.py`, the CSVs, the 
 
 **A real dependency graph, not just a fixed script order.** `pipeline.py` runs all ten stages one at a time, in one fixed order -- genuinely fine at this project's real size, but not how this would actually get run at a bigger one. `orchestration/prefect_flow.py` is a second way to run the exact same ten scripts, unchanged, using Prefect to express which stages can run at the same time because neither needs the other's output (five of them do, once Stage 1's done) and which genuinely have to wait their turn, plus an automatic retry on a transient failure instead of the whole run just dying. See `orchestration/README.md` for the actual dependency graph and how to run it, including an honest note on what could and couldn't be verified before this was called done.
 
+## Testing it at 99,441 orders
+
+Seven real orders can't show whether the logic holds at volume, so `scale_check/` runs parts of the pipeline against the Olist data set already in `raw_data/external_olist/` (99,441 orders, 112,650 order lines, 32,951 products). Both scripts were run on a Windows laptop, and their full output is saved next to them.
+
+**`scale_check/olist_scale_check.py`** answers the stage 9 question twice, once in pandas following `09_catalog_vs_sales_mix.py` and once in SQL following the dbt mart (joined on `product_id`, the stable key the mart's own comment asks for). The two agreed on all 72 categories: product counts matched exactly and revenue matched to the centavo at 13,221,498.11 BRL. On DuckDB 1.5.5 the SQL version took a median of 48 ms against 76 ms for pandas. Output: `scale_check/scale_check_result.txt`.
+
+**`scale_check/olist_stage1_stage4_check.py`** asks stage 1's data-quality questions and repeats stage 4's forecast-against-actual comparison. Olist's keys were clean, but 775 orders had no order lines and 8 orders marked delivered had no delivery date. Prophet, trained on January 2017 to June 2018, forecast the next 41 days to within 0.1% in total, while its average daily error was 30.4%. Output: `scale_check/stage1_stage4_result.txt`.
+
+Stages 1, 4, 9 and 10 now have a test at this size. The other six need data Olist doesn't have (product titles, website sessions, crossed-out prices and costs, Google Shopping data, affiliate sign-ups), and stage 8 checks the other stages' outputs.
+
+```
+python scale_check/olist_scale_check.py
+python scale_check/olist_stage1_stage4_check.py   # needs prophet
+```
+
 ## Cash flow forecasting (a separate tool built on the same Shopify app)
 
 ![Cash forecast dashboard (sample data)](assets/cash_forecast/dashboard.png)
@@ -219,6 +234,12 @@ So I built a 13-week cash forecast for small UK sellers. It shows the lowest poi
 **Why the code is in a private repository.** Everything else in this project is public under MIT, so anyone can copy it. The forecaster is different: I'm developing it into a paid Shopify app for other small sellers, so its code stays private while this README shows what it does and how it was built. The next steps are letting other stores install it through Shopify's normal install flow, giving each seller a simple form instead of a settings file, storing each store's data separately, and charging through Shopify's own billing. Before building all of that I want a handful of small sellers to try the current version and tell me whether it's worth paying for.
 
 It's plain Python with no third-party packages and has its own test suite (34 tests), covering the money maths, VAT dates, the Shopify connection, the balance roll-forward and the web service's password and webhook checks.
+
+## How to cite
+
+This project is archived on Zenodo with a permanent DOI: [10.5281/zenodo.24684521](https://doi.org/10.5281/zenodo.24684521). `CITATION.cff` holds the full citation details, and GitHub's "Cite this repository" button reads it.
+
+> Azeez, S. E. (2026). *Seamark Ecommerce Intelligence Pipeline* (v1.0.0). Zenodo. https://doi.org/10.5281/zenodo.24684521
 
 ## License
 
