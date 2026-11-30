@@ -1,6 +1,6 @@
 # Seamark Global Innovations — Post-Launch Data Science Project (Project 2)
 
-[![CI](https://github.com/sunny171p/The-Seamark-Global-Innovations-DataScience-Platform-2/actions/workflows/ci.yml/badge.svg)](https://github.com/sunny171p/The-Seamark-Global-Innovations-DataScience-Platform-2/actions/workflows/ci.yml) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24684521.svg)](https://doi.org/10.5281/zenodo.24684521)
+[![CI](https://github.com/sunny171p/The-Seamark-Global-Innovations-DataScience-Platform-2/actions/workflows/ci.yml/badge.svg)](https://github.com/sunny171p/The-Seamark-Global-Innovations-DataScience-Platform-2/actions/workflows/ci.yml) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24684521.svg)](https://doi.org/10.5281/zenodo.24684521) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17340/badge)](https://www.bestpractices.dev/projects/17340)
 
 Author: Sunday Emmanuel Azeez
 

@@ -7,6 +7,8 @@ All notable changes to this project are recorded here. Version numbers follow Se
 - Added a Kaggle notebook that runs four of the pipeline's checks on 99,441 Olist orders (`notebooks/olist-checking-every-number-twice.ipynb`).
 - Documented running the API with gunicorn in production, matching the Render start command.
 - Added `CONTRIBUTING.md`, `SECURITY.md` and this changelog.
+- Fixed all CodeQL findings (webhook file names, owner-only .env, read-only CI token) and the seven ruff warnings; the lint step now blocks the build.
+- Earned the OpenSSF Best Practices passing badge.
 
 ## [1.0.0] - 2026-11-30
 
