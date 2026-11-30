@@ -46,7 +46,9 @@
 #   warning that it isn't meant for production — use a real WSGI server
 #   in front of this same `app` object instead, e.g.:
 #     pip install gunicorn
-#     gunicorn -w 2 -b 0.0.0.0:5050 main:app
+#     gunicorn --chdir api --bind 0.0.0.0:5050 --workers 1 --threads 4 main:app
+#   That is the command the live Render service runs, with $PORT in place
+#   of 5050. One worker keeps memory inside a 512 MB instance.
 #   Nothing else about this file needs to change to run that way.
 # ==
 
