@@ -146,6 +146,14 @@ pip install -r api/requirements.txt
 python api/main.py
 ```
 
+`python api/main.py` starts Flask's own development server, which is fine on your own machine. The live API on Render runs behind gunicorn instead:
+
+```
+gunicorn --chdir api --bind 0.0.0.0:5050 --workers 1 --threads 4 main:app
+```
+
+One worker with four threads keeps memory inside a 512 MB instance, since each extra worker loads its own copy of pandas and the data.
+
 Full endpoint list and honest-scope notes are in `api/README.md`.
 
 ## Quick start — stock alerts (optional)
