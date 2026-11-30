@@ -1,0 +1,30 @@
+12:13:21 - cmdstanpy - INFO - Chain [1] start processing
+12:13:22 - cmdstanpy - INFO - Chain [1] done processing
+=== STAGE 1: DATA QUALITY ON OLIST ===
+Duplicate order IDs                               : 0
+Duplicate order lines (order_id + line number)    : 0
+Duplicate product IDs                             : 0
+Order lines with no matching order                : 0
+Order lines with no matching product              : 0
+Order lines with zero or negative price           : 0
+Orders with no order lines                        : 775
+Delivered orders with no delivery date            : 8
+Delivered orders with no approval date            : 14
+
+Orders with no order lines, by status:
+order_status
+unavailable    603
+canceled       164
+created          5
+invoiced         2
+shipped          1
+
+=== STAGE 4: FORECAST AGAINST ACTUAL ON OLIST ===
+Training days : 546 (2017-01-01 to 2018-06-30)
+Forecast days : 41 (2018-07-01 to 2018-08-10)
+
+Predicted total : 1,273,137.98 BRL (range 849,210.12 to 1,690,588.81)
+Actual total    : 1,272,027.16 BRL
+Error           : 1,110.82 BRL (+0.1%)
+Days where actual fell inside Prophet's daily range : 30 of 41
+Mean absolute daily error : 30.4%

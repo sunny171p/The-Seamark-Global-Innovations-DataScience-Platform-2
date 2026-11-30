@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Seamark Ecommerce Intelligence Pipeline"
+type: software
+authors:
+  - family-names: "Azeez"
+    given-names: "Sunday Emmanuel"
+    affiliation: "The Seamark Global Innovations Limited"
+repository-code: "https://github.com/sunny171p/The-Seamark-Global-Innovations-DataScience-Platform-2"
+license: MIT
+version: "1.0.0"
+date-released: "2026-11-30"
+abstract: >-
+  A reproducible ten-stage analytics pipeline for a live Shopify store, built on
+  real exports with no simulated data. Stages cover data cleaning, product
+  classification with a TF-IDF and K-Means cross-check, a bot-adjusted checkout
+  funnel, forecast-against-actual testing of a Prophet model, pricing-integrity
+  and margin checks, omnichannel visibility, affiliate analysis, a pipeline
+  health check, catalogue-against-sales mix and an external benchmark on the
+  Olist data set. A DuckDB warehouse, a dbt project, Pandera schema checks, a
+  Prefect flow, a Flask API, a Streamlit dashboard, Docker Compose and GitHub
+  Actions sit on top. A pytest suite recalculates published figures from raw
+  data. Scale checks on 99,441 Olist orders confirm that the pandas and SQL
+  results agree across all 72 categories.
+keywords:
+  - ecommerce analytics
+  - data pipeline
+  - data quality
+  - Shopify
+  - DuckDB
+  - dbt
+  - Pandera
+  - Prefect
+  - pytest
+  - forecasting

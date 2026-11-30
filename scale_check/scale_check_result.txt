@@ -1,0 +1,37 @@
+Orders      : 99,441
+Order lines : 112,650
+Products    : 32,951
+Categories  : 72
+
+Order status counts:
+order_status
+delivered      96478
+shipped         1107
+canceled         625
+unavailable      609
+invoiced         314
+processing       301
+created            5
+approved           2
+
+Order lines on orders not delivered: 2,453 (price total 370,145.59 BRL)
+
+SQL engine : DuckDB 1.5.5
+pandas median of 5 runs : 76 ms
+SQL median of 5 runs    : 48 ms
+Categories compared            : 72
+Largest product-count difference : 0
+Largest revenue difference       : 0.000000 BRL
+Revenue total (pandas) : 13,221,498.11 BRL
+
+Biggest gaps between share of catalogue and share of revenue:
+                 catalog_pct  sales_pct  gap
+category                                    
+furniture_decor          8.1        5.4 -2.7
+housewares               7.1        4.7 -2.4
+sports_leisure           8.7        7.2 -1.5
+health_beauty            7.4        9.3  1.9
+cool_stuff               2.4        4.6  2.2
+watches_gifts            4.0        8.8  4.8
+
+PASS: pandas and SQL agree on every category.
