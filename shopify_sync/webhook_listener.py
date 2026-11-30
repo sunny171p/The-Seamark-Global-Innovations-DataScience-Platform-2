@@ -64,8 +64,8 @@ import hmac
 import json
 import logging
 import os
-import re
 import sys
+import uuid
 from base64 import b64encode
 from datetime import datetime, timezone
 from pathlib import Path
@@ -152,13 +152,12 @@ def handle_order_webhook():
     # Best-effort local copy -- fine on a local run, harmless but not
     # durable on Render's free tier (see the Supabase note above).
     try:
-        # The order id comes from the request body, so it is cleaned
-        # before it goes into a file name: only letters, digits, "_" and
-        # "-" are kept, and the final path must stay inside EVENTS_DIR.
-        safe_id = re.sub(r"[^0-9A-Za-z_-]", "", str(order_id))[:40] or "unknown"
-        out_path = (EVENTS_DIR / f"{timestamp}_{safe_id}.json").resolve()
-        if out_path.parent != EVENTS_DIR.resolve():
-            raise OSError(f"refusing to write outside {EVENTS_DIR}")
+        # Nothing from the request body goes into the file name, so a
+        # crafted order id can't point the write anywhere else. The name
+        # is the arrival time plus a random suffix; the order id is
+        # inside the file. fold_webhook_events.py sorts by name, which is
+        # arrival order.
+        out_path = EVENTS_DIR / f"{timestamp}_{uuid.uuid4().hex[:12]}.json"
         out_path.write_text(json.dumps(order, indent=2), encoding="utf-8")
         log.info("Landed order %s (id %s) -> local file %s", order_name, order_id, out_path.name)
     except OSError as exc:
