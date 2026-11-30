@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project are recorded here. Version numbers follow Semantic Versioning (https://semver.org).
+
+## [Unreleased]
+
+- Added a Kaggle notebook that runs four of the pipeline's checks on 99,441 Olist orders (`notebooks/olist-checking-every-number-twice.ipynb`).
+- Documented running the API with gunicorn in production, matching the Render start command.
+- Added `CONTRIBUTING.md`, `SECURITY.md` and this changelog.
+
+## [1.0.0] - 2026-11-30
+
+First public release, archived on Zenodo (DOI 10.5281/zenodo.24684521).
+
+- Ten-stage analytics pipeline (`pipeline.py`): data cleaning, product classification, bot-adjusted checkout funnel, forecast against actual, pricing integrity and margins, channel visibility, affiliates, pipeline health check, catalogue against sales mix, and an external benchmark on the Olist data set.
+- DuckDB warehouse, dbt project, Pandera schema checks and a Prefect flow.
+- Flask API and Streamlit dashboard.
+- pytest suite that rebuilds the published figures from raw data, run on every push by GitHub Actions.
+- Scale checks on 99,441 Olist orders: pandas and SQL agree on all 72 categories.
+- `CITATION.cff` for citing the software.
+
+No security vulnerabilities were reported or fixed in this release.
