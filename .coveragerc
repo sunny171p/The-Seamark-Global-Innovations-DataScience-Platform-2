@@ -1,0 +1,18 @@
+# Settings for the coverage report printed by CI (.github/workflows/ci.yml).
+#
+# pipeline.py runs each analytics stage as its own Python process, so
+# "patch = subprocess" makes coverage follow those processes too, and
+# "parallel = true" gives each one its own data file for
+# `coverage combine` to merge at the end.
+
+[run]
+patch = subprocess
+parallel = true
+source =
+    analytics
+    api
+    quality
+    warehouse
+
+[report]
+show_missing = false

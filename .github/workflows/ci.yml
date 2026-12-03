@@ -33,9 +33,12 @@
 # this job can actually detect that, instead of always reporting green.
 #
 # THE COVERAGE REPORT:
-# The test step prints how much of analytics/, api/, quality/ and
-# warehouse/ the tests run, file by file, so gaps are visible on every
-# push. It reports only; it does not fail the build on a percentage.
+# The test job measures which lines of analytics/, api/, quality/ and
+# warehouse/ run, first during the test suite and then during a full
+# pipeline.py run on the made-up sample data (the analytics stages run
+# as separate processes, which .coveragerc tells coverage to follow).
+# The two are combined and printed file by file, so gaps are visible on
+# every push. It reports only; it does not fail the build on a percentage.
 #
 # THE LINT STEP IS A GATE:
 # ruff's pyflakes rules (undefined names, unused imports and similar)
@@ -70,10 +73,21 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run test suite with a coverage report
+      - name: Run test suite (measuring coverage)
         run: |
-          pip install pytest-cov
-          python -m pytest tests/ -v --cov=analytics --cov=api --cov=quality --cov=warehouse --cov-report=term
+          pip install "coverage>=7.10"
+          coverage run -m pytest tests/ -v
+
+      - name: Run the pipeline on made-up sample data (measuring coverage)
+        run: |
+          cp tests/fixtures/ci_sample_data/orders_export.csv raw_data/orders_export.csv
+          cp tests/fixtures/ci_sample_data/customers_export.csv raw_data/customers_export.csv
+          coverage run pipeline.py
+
+      - name: Coverage report
+        run: |
+          coverage combine
+          coverage report
 
       - name: Lint (pyflakes rules; fails the build on any warning)
         run: |
