@@ -9,6 +9,10 @@ All notable changes to this project are recorded here. Version numbers follow Se
 - Added `CONTRIBUTING.md`, `SECURITY.md` and this changelog.
 - Fixed all CodeQL findings (webhook file names, owner-only .env, read-only CI token) and the seven ruff warnings; the lint step now blocks the build.
 - Earned the OpenSSF Best Practices passing badge.
+- Added `CODE_OF_CONDUCT.md`, `GOVERNANCE.md`, `ROADMAP.md`, `ARCHITECTURE.md` and `ASSURANCE_CASE.md`.
+- Set out the vulnerability handling steps and reporter credit in `SECURITY.md`, and the coding standards and development set-up in `CONTRIBUTING.md`.
+- CI now prints a test coverage report.
+- Turned on Dependabot for the Python requirements files and GitHub Actions.
 
 ## [1.0.0] - 2026-11-30
 

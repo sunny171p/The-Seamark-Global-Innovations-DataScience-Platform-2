@@ -1,0 +1,26 @@
+# Dependabot checks the project's Python requirements files and the
+# GitHub Actions used in CI once a week, and opens a pull request when
+# a newer version or a security fix is out. CI runs on each of those
+# pull requests like any other, so an update is merged only if the
+# tests still pass.
+
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directories:
+      - "/"
+      - "/api"
+      - "/dashboard"
+      - "/dbt_seamark"
+      - "/orchestration"
+      - "/shopify_sync"
+      - "/stock_alerts"
+      - "/supabase"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

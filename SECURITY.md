@@ -11,10 +11,35 @@ You can report it in either of these ways:
 
 Please include a description of the problem, the steps to reproduce it and the file or endpoint affected.
 
-## What happens next
+## How a report is handled
 
-You will get a first reply within 14 days. Once the problem is confirmed, a fix will be released and the release notes will describe what was fixed. Reporters are credited in the release notes unless they ask not to be.
+1. You get a first reply within 14 days, confirming the report has been received.
+2. The maintainer reproduces the problem and tells you whether it is accepted as a vulnerability, and why.
+3. An accepted problem is fixed on a private branch or in a GitHub security advisory draft, with a test that fails without the fix. The aim is a fixed release within 60 days of the report.
+4. The fix is released, and a GitHub security advisory is published describing the problem, the versions affected and how to upgrade. A CVE is requested through GitHub where the problem warrants one.
+5. You are told when the advisory goes public.
+
+## Credit
+
+Reporters are named in the security advisory and in `CHANGELOG.md` unless they ask to stay anonymous.
 
 ## Supported versions
 
 Only the latest release on the `main` branch receives security fixes.
+
+## What this project protects, and what it does not
+
+The project is designed to:
+
+- keep customer personal data and credentials out of the public repository (see `.gitignore` and `DATA_PROVENANCE.md`);
+- accept order webhooks only when Shopify's HMAC signature is valid;
+- serve data through the API without changing anything;
+- never call the network while the analysis pipeline runs.
+
+It does not:
+
+- authenticate API callers, because everything the API returns is already public in this repository;
+- encrypt files on your own disk, so keep your copies of `raw_data/` and your `.env` files private;
+- rate-limit requests itself; run it behind a host or proxy that does if you expose it to the internet.
+
+`ASSURANCE_CASE.md` explains the threat model, trust boundaries and the weaknesses the code guards against.
