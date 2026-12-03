@@ -11,8 +11,9 @@ All notable changes to this project are recorded here. Version numbers follow Se
 - Earned the OpenSSF Best Practices passing badge.
 - Added `CODE_OF_CONDUCT.md`, `GOVERNANCE.md`, `ROADMAP.md`, `ARCHITECTURE.md` and `ASSURANCE_CASE.md`.
 - Set out the vulnerability handling steps and reporter credit in `SECURITY.md`, and the coding standards and development set-up in `CONTRIBUTING.md`.
-- CI now prints a test coverage report.
 - Turned on Dependabot for the Python requirements files and GitHub Actions.
+- Releases are signed with Sigstore by a new release workflow; `SECURITY.md` explains how to check one.
+- CI measures coverage across the test suite and a full pipeline run (84%).
 
 ## [1.0.0] - 2026-11-30
 

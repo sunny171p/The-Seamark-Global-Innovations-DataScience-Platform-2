@@ -23,6 +23,21 @@ Please include a description of the problem, the steps to reproduce it and the f
 
 Reporters are named in the security advisory and in `CHANGELOG.md` unless they ask to stay anonymous.
 
+## Checking a release
+
+From release 1.1.0 on, each GitHub release has three extra files: the source archive (`seamark-project2-<tag>.tar.gz`), its SHA-256 checksum and a Sigstore signature bundle (`.sigstore.json`). The release workflow (`.github/workflows/release.yml`) signs the archive with Sigstore's keyless signing, so the signature is tied to this repository's workflow, not to a key that could be copied.
+
+To check a release, install cosign (https://docs.sigstore.dev/cosign/system_config/installation/), download the three files and run, replacing `<tag>` with the release tag:
+
+```
+cosign verify-blob seamark-project2-<tag>.tar.gz \
+  --bundle seamark-project2-<tag>.tar.gz.sigstore.json \
+  --certificate-identity "https://github.com/sunny171p/The-Seamark-Global-Innovations-DataScience-Platform-2/.github/workflows/release.yml@refs/tags/<tag>" \
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+```
+
+cosign prints `Verified OK` if the archive is the one the workflow signed. Any other result means the file has been changed or did not come from this repository; do not use it, and report it as in "Reporting a vulnerability" above.
+
 ## Supported versions
 
 Only the latest release on the `main` branch receives security fixes.
