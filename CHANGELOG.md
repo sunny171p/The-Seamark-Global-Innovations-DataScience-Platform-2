@@ -2,7 +2,7 @@
 
 All notable changes to this project are recorded here. Version numbers follow Semantic Versioning (https://semver.org).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-03
 
 - Added a Kaggle notebook that runs four of the pipeline's checks on 99,441 Olist orders (`notebooks/olist-checking-every-number-twice.ipynb`).
 - Documented running the API with gunicorn in production, matching the Render start command.
