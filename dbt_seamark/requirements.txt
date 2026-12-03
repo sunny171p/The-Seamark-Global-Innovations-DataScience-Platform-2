@@ -3,4 +3,4 @@
 # fair number of its own pinned dependencies, and isolating them here
 # means installing dbt can never quietly change what the core pipeline
 # runs with.
-dbt-duckdb>=1.8,<2.0
+dbt-duckdb>=1.11.1,<2.0
