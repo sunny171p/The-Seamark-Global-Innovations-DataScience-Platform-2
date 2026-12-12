@@ -15,8 +15,15 @@ than organic visits.
 
 Removing those sessions from the denominator changes the site-wide
 conversion rate from **1.007%** (all sessions) to **1.643%**
-(bot-adjusted, 426 estimated real sessions) — the figure the dashboard
-leads with.
+(bot-adjusted, 426 estimated real sessions).
+
+Because the flag works by city, it can catch a real customer who happens
+to live near one of those towns, and it misses bots coming from anywhere
+else. So the dashboard shows conversion as a range, 1.007% to 1.643%:
+the low end assumes none of the flagged sessions were bots, the high end
+assumes all of them were, and the true rate sits in between. This change
+came from feedback on the project's Streamlit community forum post.
+`conversion_range()` in `analytics/bot_detection.py` works out both ends.
 
 ## What this method can and can't do
 

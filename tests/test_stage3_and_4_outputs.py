@@ -10,10 +10,16 @@
 # so they get independently recomputed here and checked against what
 # the scripts actually saved, rather than trusted on a single run.
 
+import sys
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
 from conftest import skip_if_missing
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "analytics"))
+from bot_detection import conversion_range  # noqa: E402  (needs the sys.path.insert above first)
 
 # FIXED (September 2026): matches the same date-based cutoff used in
 # analytics/04_forecast_vs_actual.py. Project 1's forecast file used to have
@@ -81,3 +87,21 @@ def test_forecast_overlap_window_is_within_both_data_ranges(raw_data_dir, output
     saved = pd.read_csv(outputs_dir / "forecast_vs_actual_summary.csv").iloc[0]
     assert saved["overlap_days"] > 0, "No overlap between the forecast window and real order data — comparison is meaningless."
     assert saved["overlap_days"] <= len(future)
+
+
+def test_conversion_range_ends_match_the_saved_funnel(outputs_dir):
+    # The dashboard shows conversion as a range because the bot flag is a
+    # city heuristic. Both ends must agree with the figures 03 saved.
+    saved = pd.read_csv(outputs_dir / "funnel_summary.csv").iloc[0]
+    low, high = conversion_range(int(saved["total_orders"]), int(saved["total_sessions"]),
+                                 int(saved["likely_bot_sessions"]))
+    assert low == pytest.approx(saved["conversion_rate_pct"], abs=0.001)
+    assert high == pytest.approx(saved["adjusted_conversion_rate_pct"], abs=0.001)
+    assert low <= high
+
+
+def test_conversion_range_edge_cases():
+    assert conversion_range(7, 695, 269) == (1.007, 1.643)
+    assert conversion_range(7, 695, 0) == (1.007, 1.007)       # nothing flagged: one figure
+    assert conversion_range(0, 0, 0) == (0.0, 0.0)             # no sessions: no division by zero
+    assert conversion_range(3, 10, 10) == (30.0, 30.0)          # every session flagged: fall back to the low end

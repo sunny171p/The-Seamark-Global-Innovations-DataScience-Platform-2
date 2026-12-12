@@ -2,6 +2,10 @@
 
 All notable changes to this project are recorded here. Version numbers follow Semantic Versioning (https://semver.org).
 
+## [Unreleased]
+
+- The dashboard shows the checkout conversion rate as a range (1.007% to 1.643%) instead of one bot-adjusted figure, since the bot flag is a city-matching heuristic. Added `conversion_range()` to `analytics/bot_detection.py`, with tests.
+
 ## [1.1.0] - 2026-12-03
 
 - Added a Kaggle notebook that runs four of the pipeline's checks on 99,441 Olist orders (`notebooks/olist-checking-every-number-twice.ipynb`).

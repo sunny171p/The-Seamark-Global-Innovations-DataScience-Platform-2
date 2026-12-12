@@ -77,6 +77,20 @@ def flag_bot_sessions(location: pd.DataFrame, total_sessions: int) -> dict:
     }
 
 
+def conversion_range(orders: int, total_sessions: int, bot_sessions: int) -> tuple[float, float]:
+    """The conversion rate as a range, because the city flag is a heuristic.
+
+    Low end: no flagged session was a bot (orders / all sessions).
+    High end: every flagged session was a bot (orders / sessions left).
+    The true rate sits somewhere between the two. Both are percentages,
+    rounded to 3 decimal places like the rest of the funnel.
+    """
+    real_sessions = total_sessions - bot_sessions
+    low = round(orders / total_sessions * 100, 3) if total_sessions else 0.0
+    high = round(orders / real_sessions * 100, 3) if real_sessions > 0 else low
+    return low, high
+
+
 if __name__ == "__main__":
     # Standalone run: the same report 03_funnel_analysis.py prints
     # inline, useful for checking this module on its own without

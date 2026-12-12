@@ -167,7 +167,12 @@ misleading_count = int(pricing_summary.get("misleading_discount_count", 0) or 0)
 anomaly_count = int(pricing_summary.get("margin_anomaly_count", 0) or 0)
 pricing_issues = misleading_count + anomaly_count
 
-checkout_rate = funnel.get("adjusted_conversion_rate_pct")
+# The bot flag is a city-matching heuristic, so conversion is shown as a
+# range: the low end counts every session, the high end removes every
+# session from a data-centre town. The true rate sits between the two.
+rate_low = funnel.get("conversion_rate_pct")
+rate_high = funnel.get("adjusted_conversion_rate_pct")
+has_range = rate_low is not None and rate_high is not None and not pd.isna(rate_low) and not pd.isna(rate_high)
 active_affiliate_count = int(affiliate_summary.get("active_count", 0) or 0)
 total_affiliate_count = int(affiliate_summary.get("total_signups", len(affiliates) if not affiliates.empty else 0) or 0)
 forecast_error_pct = forecast.get("error_pct")
@@ -176,9 +181,10 @@ k1, k2, k3, k4, k5 = st.columns(5)
 k1.metric("Products tracked", f"{len(products):,}" if not products.empty else "—")
 k2.metric("Pricing / margin issues", f"{pricing_issues}", help="Misleading discounts + margin anomalies, from 05_pricing_integrity.py")
 k3.metric(
-    "Checkout rate (bot-adjusted)",
-    f"{checkout_rate:.2f}%" if checkout_rate is not None else "—",
-    help="Orders ÷ sessions after removing likely-bot sessions (03_funnel_analysis.py)",
+    "Checkout rate (range)",
+    f"{rate_low:.2f}% to {rate_high:.2f}%" if has_range else "—",
+    help="Low end: orders ÷ all sessions. High end: orders ÷ sessions left after removing every "
+         "session from a data-centre town. The true rate is somewhere in between (03_funnel_analysis.py)",
 )
 k4.metric(
     "Active affiliates (UpPromote)",
@@ -256,7 +262,7 @@ if section == "Overview":
         f4.metric("AOV", f"£{funnel.get('aov_gbp', 0):.2f}")
         st.caption(
             f"{funnel.get('likely_bot_pct', 0):.1f}% of sessions flagged as likely bot traffic and excluded from "
-            f"the adjusted conversion rate above ({int(funnel.get('likely_bot_sessions', 0))} of "
+            f"the high end of the checkout-rate range above ({int(funnel.get('likely_bot_sessions', 0))} of "
             f"{int(funnel.get('total_sessions', 0))} sessions)."
         )
     else:
@@ -403,13 +409,19 @@ elif section == "Funnel & Checkout":
     else:
         c1, c2 = st.columns(2)
         with c1:
-            st.metric("Raw conversion rate", f"{funnel.get('conversion_rate_pct', 0):.3f}%")
-            st.metric("Adjusted conversion rate (bots removed)", f"{funnel.get('adjusted_conversion_rate_pct', 0):.3f}%")
+            st.metric("Conversion rate, low end (all sessions)", f"{funnel.get('conversion_rate_pct', 0):.3f}%")
+            st.metric("Conversion rate, high end (likely bots removed)", f"{funnel.get('adjusted_conversion_rate_pct', 0):.3f}%")
             st.metric("Likely-bot sessions", f"{int(funnel.get('likely_bot_sessions', 0))} ({funnel.get('likely_bot_pct', 0):.1f}%)")
         with c2:
             st.metric("Average order value", f"£{funnel.get('aov_gbp', 0):.2f}")
             st.metric("Payment gateway variance found", "Yes" if funnel.get("gateway_variance_found") else "No")
             st.metric("Channel variance found", "Yes" if funnel.get("channel_variance_found") else "No")
+
+        st.caption(
+            "The bot flag matches sessions by city, so it can catch a real customer near a data-centre "
+            "town and miss a bot elsewhere. The real conversion rate is somewhere between the low end "
+            "and the high end, and the dashboard shows both instead of one exact figure."
+        )
 
         # Two charts built from the same real funnel numbers already shown
         # above as tiles — no new figures introduced, just a visual view of
@@ -429,9 +441,9 @@ elif section == "Funnel & Checkout":
             st.plotly_chart(fig, width='stretch')
 
         with d2:
-            st.markdown("**Conversion rate: raw vs bot-adjusted**")
+            st.markdown("**Conversion rate range**")
             conv_compare = pd.DataFrame({
-                "Metric": ["Raw", "Adjusted (bots removed)"],
+                "Metric": ["Low end (all sessions)", "High end (likely bots removed)"],
                 "Conversion rate (%)": [
                     funnel.get("conversion_rate_pct", 0),
                     funnel.get("adjusted_conversion_rate_pct", 0),
@@ -443,18 +455,23 @@ elif section == "Funnel & Checkout":
             st.plotly_chart(fig, width='stretch')
 
         st.markdown("**Conversion benchmarking**")
-        _adjusted_rate = funnel.get("adjusted_conversion_rate_pct")
-        if _adjusted_rate is not None and not pd.isna(_adjusted_rate):
-            _gap_pp = round(_adjusted_rate - EXTERNAL_SHOPIFY_CONVERSION_BENCHMARK_PCT, 2)
-            _status = "above" if _gap_pp > 0 else ("below" if _gap_pp < 0 else "in line with")
+        if has_range:
+            _gap_low = round(rate_low - EXTERNAL_SHOPIFY_CONVERSION_BENCHMARK_PCT, 2)
+            _gap_high = round(rate_high - EXTERNAL_SHOPIFY_CONVERSION_BENCHMARK_PCT, 2)
+            if _gap_low > 0:
+                _status = "above"
+            elif _gap_high < 0:
+                _status = "below"
+            else:
+                _status = "around"
             b1, b2, b3 = st.columns(3)
-            b1.metric("This store (bot-adjusted)", f"{_adjusted_rate:.2f}%")
+            b1.metric("This store (range)", f"{rate_low:.2f}% to {rate_high:.2f}%")
             b2.metric(
                 "External benchmark",
                 f"{EXTERNAL_SHOPIFY_CONVERSION_BENCHMARK_PCT:.1f}%",
                 help=EXTERNAL_SHOPIFY_CONVERSION_BENCHMARK_SOURCE,
             )
-            b3.metric("Gap", f"{_gap_pp:+.2f}pp", help=f"This store is {_status} the external benchmark.")
+            b3.metric("Gap", f"{_gap_low:+.2f} to {_gap_high:+.2f}pp", help=f"This store is {_status} the external benchmark.")
             st.caption(
                 f"Benchmark source: {EXTERNAL_SHOPIFY_CONVERSION_BENCHMARK_SOURCE} — an external reference "
                 "point, not this store's own data. This store's own figure is based on 7 real orders, a very "
